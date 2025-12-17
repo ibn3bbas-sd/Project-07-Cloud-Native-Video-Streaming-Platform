@@ -1,0 +1,55 @@
+# k8s/namespaces/namespaces.yaml
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ingest
+  labels:
+    name: ingest
+    app: streaming-platform
+    environment: production
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: processor
+  labels:
+    name: processor
+    app: streaming-platform
+    environment: production
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cdn
+  labels:
+    name: cdn
+    app: streaming-platform
+    environment: production
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: database
+  labels:
+    name: database
+    app: streaming-platform
+    environment: production
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: storage
+  labels:
+    name: storage
+    app: streaming-platform
+    environment: production
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    name: monitoring
+    app: streaming-platform
+    environment: production

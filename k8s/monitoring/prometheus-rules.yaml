@@ -1,0 +1,91 @@
+# k8s/monitoring/prometheus-rules.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: streaming-platform-alerts
+  namespace: monitoring
+  labels:
+    release: prometheus
+spec:
+  groups:
+  - name: streaming_platform_services
+    interval: 30s
+    rules:
+    - alert: ServiceDown
+      expr: up{job=~"ingest-gateway|stream-processor|cdn-edge-cache"} == 0
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Service {{ $labels.job }} is down"
+        description: "{{ $labels.job }} has been down for more than 2 minutes"
+    
+    - alert: HighCPUUsage
+      expr: rate(container_cpu_usage_seconds_total{namespace=~"ingest|processor|cdn"}[5m]) > 0.8
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High CPU usage on {{ $labels.pod }}"
+        description: "CPU usage is above 80% for {{ $labels.pod }}"
+    
+    - alert: HighMemoryUsage
+      expr: |
+        (container_memory_usage_bytes{namespace=~"ingest|processor|cdn"} / 
+        container_spec_memory_limit_bytes{namespace=~"ingest|processor|cdn"}) > 0.85
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High memory usage on {{ $labels.pod }}"
+        description: "Memory usage is above 85% for {{ $labels.pod }}"
+    
+    - alert: PodCrashLooping
+      expr: rate(kube_pod_container_status_restarts_total{namespace=~"ingest|processor|cdn"}[15m]) > 0
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Pod {{ $labels.pod }} is crash looping"
+        description: "Pod has restarted multiple times in namespace {{ $labels.namespace }}"
+    
+    - alert: HighErrorRate
+      expr: |
+        rate(ingest_errors_total[5m]) > 10 or
+        rate(processor_errors_total[5m]) > 10 or
+        rate(cdn_errors_total[5m]) > 10
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High error rate detected"
+        description: "Error rate is elevated"
+    
+    - alert: DatabaseConnectionFailed
+      expr: up{job="postgres"} == 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Database connection failed"
+        description: "Cannot connect to PostgreSQL"
+    
+    - alert: StorageUnavailable
+      expr: up{job="minio"} == 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Storage unavailable"
+        description: "MinIO object storage is unavailable"
+    
+    - alert: HPAMaxedOut
+      expr: |
+        kube_horizontalpodautoscaler_status_current_replicas{namespace=~"ingest|processor|cdn"} >= 
+        kube_horizontalpodautoscaler_spec_max_replicas{namespace=~"ingest|processor|cdn"}
+      for: 15m
+      labels:
+        severity: warning
+      annotations:
+        summary: "HPA maxed out"
+        description: "HPA for {{ $labels.horizontalpodautoscaler }} has reached max replicas"

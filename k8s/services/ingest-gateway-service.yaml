@@ -1,0 +1,17 @@
+ #k8s/services/ingest-gateway-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingest-gateway
+  namespace: ingest
+  labels:
+    app: ingest-gateway
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8080
+    targetPort: 8080
+    protocol: TCP
+    name: http
+  selector:
+    app: ingest-gateway

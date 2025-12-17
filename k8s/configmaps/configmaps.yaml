@@ -1,0 +1,33 @@
+# k8s/configmaps/app-config.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ingest-gateway-config
+  namespace: ingest
+data:
+  LOG_LEVEL: "info"
+  NODE_ENV: "production"
+  MAX_UPLOAD_SIZE: "100mb"
+  REQUEST_TIMEOUT: "30000"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stream-processor-config
+  namespace: processor
+data:
+  LOG_LEVEL: "info"
+  WORKER_THREADS: "4"
+  QUEUE_SIZE: "1000"
+  PROCESSING_TIMEOUT: "600"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cdn-edge-cache-config
+  namespace: cdn
+data:
+  LOG_LEVEL: "info"
+  CACHE_SIZE: "1000"
+  CACHE_TTL: "3600"
+  MAX_CACHE_SIZE_MB: "1024"

@@ -1,0 +1,37 @@
+# k8s/network-policies/storage-network-policy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: storage-policy
+  namespace: storage
+spec:
+  podSelector:
+    matchLabels:
+      app: minio
+  policyTypes:
+  - Ingress
+  ingress:
+  # Allow from ingest namespace
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingest
+    ports:
+    - protocol: TCP
+      port: 9000
+  # Allow from processor namespace
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: processor
+    ports:
+    - protocol: TCP
+      port: 9000
+  # Allow from cdn namespace
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: cdn
+    ports:
+    - protocol: TCP
+      port: 9000

@@ -1,0 +1,48 @@
+# monitoring/alerts/infrastructure-alerts.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: infrastructure-alerts
+  namespace: monitoring
+  labels:
+    release: prometheus
+spec:
+  groups:
+  - name: infrastructure_health
+    interval: 30s
+    rules:
+    - alert: NodeHighCPU
+      expr: 100 - (avg by (instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Node {{ $labels.instance }} has high CPU"
+        description: "CPU usage is above 80% for more than 5 minutes"
+    
+    - alert: NodeHighMemory
+      expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 85
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Node {{ $labels.instance }} has high memory"
+        description: "Memory usage is above 85% for more than 5 minutes"
+    
+    - alert: NodeDiskPressure
+      expr: (node_filesystem_size_bytes - node_filesystem_avail_bytes) / node_filesystem_size_bytes * 100 > 85
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Node {{ $labels.instance }} has high disk usage"
+        description: "Disk usage is above 85%"
+    
+    - alert: PodNotReady
+      expr: kube_pod_status_ready{condition="false",namespace=~"ingest|processor|cdn"} == 1
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Pod {{ $labels.pod }} is not ready"
+        description: "Pod has been not ready for more than 5 minutes"

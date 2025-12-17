@@ -1,0 +1,72 @@
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Secrets - NEVER commit secrets!
+*.pem
+*.key
+*-secret.yaml
+!*-secret.yaml.example
+secrets/
+*.env
+.env.local
+
+# Build artifacts
+node_modules/
+dist/
+build/
+target/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Test coverage
+coverage/
+*.cover
+.coverage
+htmlcov/
+
+# Temporary files
+tmp/
+temp/
+.cache/
+*.tmp
+
+# Compiled files
+*.o
+*.a
+__pycache__/
+*.py[cod]
+*$py.class
+*.class
+
+# Kubernetes
+kubeconfig
+*.kubeconfig
+
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# Docker
+.dockerignore
+
+# Helm
+charts/*.tgz

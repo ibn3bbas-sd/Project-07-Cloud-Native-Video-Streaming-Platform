@@ -1,0 +1,41 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: service-alerts
+  namespace: monitoring
+  labels:
+    release: prometheus
+spec:
+  groups:
+  - name: service_availability
+    interval: 30s
+    rules:
+    - alert: IngestGatewayDown
+      expr: up{job="ingest-gateway"} == 0
+      for: 2m
+      labels:
+        severity: critical
+        service: ingest-gateway
+      annotations:
+        summary: "Ingest Gateway is down"
+        description: "Ingest Gateway has been down for more than 2 minutes"
+    
+    - alert: StreamProcessorDown
+      expr: up{job="stream-processor"} == 0
+      for: 2m
+      labels:
+        severity: critical
+        service: stream-processor
+      annotations:
+        summary: "Stream Processor is down"
+        description: "Stream Processor has been down for more than 2 minutes"
+    
+    - alert: CDNCacheDown
+      expr: up{job="cdn-edge-cache"} == 0
+      for: 2m
+      labels:
+        severity: critical
+        service: cdn-edge-cache
+      annotations:
+        summary: "CDN Edge Cache is down"
+        description: "CDN Edge Cache has been down for more than 2 minutes"

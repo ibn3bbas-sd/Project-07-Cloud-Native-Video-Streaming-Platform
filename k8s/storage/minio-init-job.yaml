@@ -1,0 +1,35 @@
+# k8s/storage/minio-init-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: minio-bucket-init
+  namespace: storage
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: mc
+        image: minio/mc:latest
+        command:
+        - /bin/sh
+        - -c
+        - |
+          until mc alias set myminio http://minio.storage.svc.cluster.local:9000 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD}; do
+            echo "Waiting for MinIO..."
+            sleep 5
+          done
+          mc mb myminio/video-streams --ignore-existing
+          mc policy set download myminio/video-streams
+          echo "Bucket initialized successfully"
+        env:
+        - name: MINIO_ROOT_USER
+          valueFrom:
+            secretKeyRef:
+              name: s3-secret
+              key: S3_ACCESS_KEY
+        - name: MINIO_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: s3-secret
+              key: S3_SECRET_KEY

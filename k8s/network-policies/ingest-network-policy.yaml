@@ -1,0 +1,71 @@
+# k8s/network-policies/ingest-network-policy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ingest-gateway-policy
+  namespace: ingest
+spec:
+  podSelector:
+    matchLabels:
+      app: ingest-gateway
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  # Allow traffic from CDN namespace
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: cdn
+    ports:
+    - protocol: TCP
+      port: 8080
+  # Allow traffic from Ingress controller
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-nginx
+    ports:
+    - protocol: TCP
+      port: 8080
+  # Allow Prometheus scraping
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: monitoring
+    ports:
+    - protocol: TCP
+      port: 8080
+  egress:
+  # Allow DNS
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    ports:
+    - protocol: UDP
+      port: 53
+  # Allow access to processor service
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: processor
+    ports:
+    - protocol: TCP
+      port: 8081
+  # Allow access to database
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: database
+    ports:
+    - protocol: TCP
+      port: 5432
+  # Allow access to storage
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: storage
+    ports:
+    - protocol: TCP
+      port: 9000

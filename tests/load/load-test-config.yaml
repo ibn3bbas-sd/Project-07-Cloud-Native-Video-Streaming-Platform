@@ -1,0 +1,21 @@
+# Load test configuration for the video streaming platform
+
+# Define the number of concurrent users
+concurrent_users: 100
+
+# Define the duration of the test in seconds
+duration: 300
+
+# Define the endpoints to test
+endpoints:
+  - name: "Ingest Gateway"
+    url: "http://localhost:8080/streams"
+    method: "POST"
+    payload: '{"name": "test-stream"}'
+  - name: "Stream Processor"
+    url: "http://localhost:8081/process"
+    method: "POST"
+    payload: '{"stream_id": "test-stream", "segment": "test-segment"}'
+  - name: "CDN Edge Cache"
+    url: "http://localhost:8082/cache/test-content"
+    method: "GET"

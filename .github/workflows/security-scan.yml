@@ -1,0 +1,30 @@
+name: Security Scan
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Run Trivy scan
+        uses: aquasecurity/trivy-action@v0.8.0
+        with:
+          image-ref: "ghcr.io/your-org/your-image:latest"
+
+      - name: Run CodeQL analysis
+        uses: github/codeql-action/init@v2
+        with:
+          languages: 'javascript,python,go'
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@v2

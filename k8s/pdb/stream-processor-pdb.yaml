@@ -1,0 +1,11 @@
+# k8s/pdb/stream-processor-pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: stream-processor-pdb
+  namespace: processor
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: stream-processor

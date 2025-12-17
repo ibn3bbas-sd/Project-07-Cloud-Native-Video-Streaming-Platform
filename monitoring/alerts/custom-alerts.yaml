@@ -1,0 +1,54 @@
+# monitoring/alerts/custom-alerts.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: custom-alerts
+  namespace: monitoring
+  labels:
+    release: prometheus
+spec:
+  groups:
+  - name: custom_business_metrics
+    interval: 30s
+    rules:
+    - alert: LowCacheHitRate
+      expr: |
+        rate(cdn_cache_hits_total[5m]) / 
+        (rate(cdn_cache_hits_total[5m]) + rate(cdn_cache_misses_total[5m])) < 0.5
+      for: 10m
+      labels:
+        severity: warning
+        service: cdn-edge-cache
+      annotations:
+        summary: "Low cache hit rate"
+        description: "Cache hit rate is below 50% for more than 10 minutes"
+    
+    - alert: HighProcessingQueue
+      expr: processor_jobs_queued > 100
+      for: 5m
+      labels:
+        severity: warning
+        service: stream-processor
+      annotations:
+        summary: "High processing queue depth"
+        description: "Processing queue has more than 100 jobs for 5+ minutes"
+    
+    - alert: NoActiveStreams
+      expr: ingest_streams_active == 0
+      for: 30m
+      labels:
+        severity: info
+        service: ingest-gateway
+      annotations:
+        summary: "No active streams"
+        description: "No streams have been active for 30 minutes"
+    
+    - alert: HighStreamErrorRate
+      expr: rate(ingest_errors_total{error_type="stream"}[5m]) > 5
+      for: 5m
+      labels:
+        severity: warning
+        service: ingest-gateway
+      annotations:
+        summary: "High stream error rate"
+        description: "Stream errors are elevated"

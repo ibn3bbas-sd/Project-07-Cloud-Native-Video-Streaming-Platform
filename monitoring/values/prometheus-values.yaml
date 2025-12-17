@@ -1,0 +1,261 @@
+# monitoring/values/prometheus-values.yaml
+# Helm values for kube-prometheus-stack
+
+# Global settings
+nameOverride: ""
+fullnameOverride: ""
+
+# Prometheus Operator configuration
+prometheusOperator:
+  enabled: true
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+# Prometheus configuration
+prometheus:
+  enabled: true
+  prometheusSpec:
+    # Scrape all ServiceMonitors regardless of labels
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    
+    # Retention period
+    retention: 15d
+    retentionSize: "45GB"
+    
+    # Resource limits
+    resources:
+      requests:
+        cpu: 500m
+        memory: 2Gi
+      limits:
+        cpu: 2000m
+        memory: 4Gi
+    
+    # Storage configuration
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 50Gi
+          # storageClassName: standard  # Uncomment and set your storage class
+    
+    # Additional scrape configs
+    additionalScrapeConfigs: []
+    
+    # Enable admin API for management
+    enableAdminAPI: true
+    
+    # Replicas for HA
+    replicas: 1
+
+# Grafana configuration
+grafana:
+  enabled: true
+  
+  # Admin credentials
+  adminPassword: admin  # Change in production!
+  
+  # Persistence
+  persistence:
+    enabled: true
+    size: 10Gi
+    # storageClassName: standard  # Uncomment and set your storage class
+  
+  # Resource limits
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  
+  # Grafana configuration
+  grafana.ini:
+    server:
+      root_url: http://localhost:3000
+    analytics:
+      check_for_updates: false
+      reporting_enabled: false
+    security:
+      admin_user: admin
+      admin_password: admin
+  
+  # Datasources
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+      - name: Prometheus
+        type: prometheus
+        url: http://prometheus-operated:9090
+        access: proxy
+        isDefault: true
+        jsonData:
+          timeInterval: 30s
+  
+  # Dashboard providers
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+      - name: 'default'
+        orgId: 1
+        folder: ''
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/default
+  
+  # Sidecar for loading dashboards
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      folder: /var/lib/grafana/dashboards
+      defaultFolderName: General
+      searchNamespace: ALL
+
+# AlertManager configuration
+alertmanager:
+  enabled: true
+  
+  # AlertManager configuration
+  config:
+    global:
+      resolve_timeout: 5m
+      # Slack webhook (create secret separately)
+      # slack_api_url: 'YOUR_SLACK_WEBHOOK_URL'
+    
+    # Routing tree
+    route:
+      group_by: ['alertname', 'cluster', 'service']
+      group_wait: 10s
+      group_interval: 10s
+      repeat_interval: 12h
+      receiver: 'default'
+      routes:
+      - match:
+          severity: critical
+        receiver: 'critical'
+        continue: true
+      - match:
+          severity: warning
+        receiver: 'warning'
+    
+    # Receivers
+    receivers:
+    - name: 'default'
+      # Configure your default receiver here
+    
+    - name: 'critical'
+      # Slack configuration for critical alerts
+      # slack_configs:
+      # - channel: '#alerts-critical'
+      #   title: 'Critical Alert'
+      #   text: '{{ range .Alerts }}{{ .Annotations.description }}{{ end }}'
+    
+    - name: 'warning'
+      # Slack configuration for warnings
+      # slack_configs:
+      # - channel: '#alerts-warning'
+      #   title: 'Warning Alert'
+      #   text: '{{ range .Alerts }}{{ .Annotations.description }}{{ end }}'
+    
+    # Inhibition rules
+    inhibit_rules:
+    - source_match:
+        severity: 'critical'
+      target_match:
+        severity: 'warning'
+      equal: ['alertname', 'cluster', 'service']
+  
+  # AlertManager storage
+  alertmanagerSpec:
+    storage:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+    
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 200m
+        memory: 256Mi
+
+# Node Exporter (collects node metrics)
+nodeExporter:
+  enabled: true
+
+# Kube State Metrics (collects Kubernetes object state)
+kubeStateMetrics:
+  enabled: true
+
+# Additional components
+kubelet:
+  enabled: true
+  serviceMonitor:
+    interval: 30s
+
+kubeApiServer:
+  enabled: true
+
+kubeControllerManager:
+  enabled: false  # Usually not accessible in managed K8s
+
+kubeScheduler:
+  enabled: false  # Usually not accessible in managed K8s
+
+kubeProxy:
+  enabled: false  # Usually not needed
+
+kubeEtcd:
+  enabled: false  # Usually not accessible in managed K8s
+
+# CoreDNS monitoring
+coreDns:
+  enabled: true
+
+# Default rules
+defaultRules:
+  create: true
+  rules:
+    alertmanager: true
+    etcd: false
+    configReloaders: true
+    general: true
+    k8s: true
+    kubeApiserver: true
+    kubeApiserverAvailability: true
+    kubeApiserverSlos: true
+    kubelet: true
+    kubeProxy: false
+    kubePrometheusGeneral: true
+    kubePrometheusNodeRecording: true
+    kubernetesApps: true
+    kubernetesResources: true
+    kubernetesStorage: true
+    kubernetesSystem: true
+    kubeScheduler: false
+    kubeStateMetrics: true
+    network: true
+    node: true
+    nodeExporterAlerting: true
+    nodeExporterRecording: true
+    prometheus: true
+    prometheusOperator: true

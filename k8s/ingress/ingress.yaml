@@ -1,0 +1,50 @@
+# k8s/ingress/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: streaming-platform-ingress
+  namespace: cdn
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+spec:
+  tls:
+  - hosts:
+    - streaming.yourdomain.com
+    - api.streaming.yourdomain.com
+    secretName: streaming-platform-tls
+  rules:
+  - host: streaming.yourdomain.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: cdn-edge-cache
+            port:
+              number: 8082
+  - host: api.streaming.yourdomain.com
+    http:
+      paths:
+      - path: /ingest
+        pathType: Prefix
+        backend:
+          service:
+            name: ingest-gateway
+            port:
+              number: 8080
+      - path: /process
+        pathType: Prefix
+        backend:
+          service:
+            name: stream-processor
+            port:
+              number: 8081

@@ -1,0 +1,63 @@
+# k8s/network-policies/cdn-network-policy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cdn-policy
+  namespace: cdn
+spec:
+  podSelector:
+    matchLabels:
+      app: cdn-edge-cache
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  # Allow external traffic via Ingress
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-nginx
+    ports:
+    - protocol: TCP
+      port: 8082
+  # Allow Prometheus scraping
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: monitoring
+    ports:
+    - protocol: TCP
+      port: 8082
+  egress:
+  # Allow DNS
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: kube-system
+    ports:
+    - protocol: UDP
+      port: 53
+  # Allow access to ingest service
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: ingest
+    ports:
+    - protocol: TCP
+      port: 8080
+  # Allow access to database
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: database
+    ports:
+    - protocol: TCP
+      port: 5432
+  # Allow access to storage
+  - to:
+    - namespaceSelector:
+        matchLabels:
+          name: storage
+    ports:
+    - protocol: TCP
+      port: 9000

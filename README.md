@@ -33,8 +33,8 @@ This project implements a complete cloud-native video streaming platform consist
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/cloud-native-streaming-platform.git
-cd cloud-native-streaming-platform
+git clone https://github.com/ibn3bbas-sd/Project-07-Cloud-Native-Video-Streaming-Platform.git
+cd Project-07-Cloud-Native-Video-Streaming-Platform
 ```
 
 ### 2. Setup Environment

@@ -1,0 +1,65 @@
+# k8s/monitoring/servicemonitors.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ingest-gateway
+  namespace: monitoring
+  labels:
+    app: ingest-gateway
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: ingest-gateway
+  namespaceSelector:
+    matchNames:
+    - ingest
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: stream-processor
+  namespace: monitoring
+  labels:
+    app: stream-processor
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: stream-processor
+  namespaceSelector:
+    matchNames:
+    - processor
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: cdn-edge-cache
+  namespace: monitoring
+  labels:
+    app: cdn-edge-cache
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: cdn-edge-cache
+  namespaceSelector:
+    matchNames:
+    - cdn
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 30s
+    scrapeTimeout: 10s

@@ -129,29 +129,13 @@ This script:
 ### Step 2: Create Kubernetes Resources
 
 ```bash
-# Create namespaces
-kubectl apply -f k8s/namespaces/
-
-# Create secrets
-kubectl apply -f k8s/secrets/
-
-# Deploy database and storage
-kubectl apply -f k8s/storage/
-
-# Deploy services
-kubectl apply -f k8s/deployments/
-kubectl apply -f k8s/services/
-
-# Apply network policies
-kubectl apply -f k8s/network-policies/
-
-# Configure ingress
-kubectl apply -f k8s/ingress/
-
-# Setup autoscaling
-kubectl apply -f k8s/hpa/
-kubectl apply -f k8s/pdb/
+./scripts/setup-k8s-resources.sh
 ```
+This script:
+- Creates required Kubernetes namespaces
+- Applies secrets and storage resources
+- Deploys workloads and services
+- Configures networking, ingress, and autoscaling policies
 
 ### Step 3: Install Monitoring Stack
 

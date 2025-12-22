@@ -358,7 +358,7 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 For issues and questions:
 - Open an issue on GitHub
-- Contact: your-email@example.com
+- Contact: ibn3bbas.mo7ammed.elhadi@gmail.com
 
 ---
 

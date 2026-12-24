@@ -8,13 +8,13 @@ The Cloud-Native Video Streaming Platform is a microservices-based architecture 
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                        External Users                            │
+│                        External Users                           │
 └────────────────────────┬────────────────────────────────────────┘
                          │ HTTPS (TLS)
                          ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                    Ingress Controller                            │
-│              (NGINX + cert-manager + TLS)                        │
+│                    Ingress Controller                           │
+│              (NGINX + cert-manager + TLS)                       │
 └────────────────────────┬────────────────────────────────────────┘
                          │
          ┌───────────────┼───────────────┐
@@ -29,11 +29,11 @@ The Cloud-Native Video Streaming Platform is a microservices-based architecture 
 │            │  │                │  │            │
 │ 2-10 pods  │  │   3-15 pods    │  │ 2-20 pods  │
 └─────┬──────┘  └────────┬───────┘  └─────┬──────┘
-      │                  │                 │
-      │         Network Policies           │
-      │         (Restricted Access)        │
-      │                  │                 │
-      └──────────────────┼─────────────────┘
+      │                  │                │
+      │         Network Policies          │
+      │         (Restricted Access)       │
+      │                  │                │
+      └──────────────────┼────────────────┘
                          │
          ┌───────────────┼───────────────┐
          ▼               ▼               ▼

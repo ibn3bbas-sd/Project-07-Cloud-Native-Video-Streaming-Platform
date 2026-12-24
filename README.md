@@ -71,46 +71,99 @@ kubectl port-forward -n cdn svc/cdn-edge-cache 8082:8082
 │   ├── ARCHITECTURE.md          # Detailed architecture explanation
 │   ├── DEPLOYMENT.md            # Step-by-step deployment guide
 │   ├── FAILURE_SCENARIOS.md     # Failure testing documentation
-│   └── LESSONS_LEARNED.md       # Best practices and insights
-├── services/
-│   ├── ingest-gateway/          # Node.js service
-│   │   ├── Dockerfile
-│   │   ├── src/
-│   │   └── package.json
-│   ├── stream-processor/        # Go service
-│   │   ├── Dockerfile
-│   │   ├── main.go
-│   │   └── go.mod
-│   └── cdn-edge-cache/          # Python service
-│       ├── Dockerfile
-│       ├── app.py
-│       └── requirements.txt
+│   ├── LESSONS_LEARNED.md       # Best practices and insights
+│   ├── OPERATIONS.md            # Operations guide
+│   ├── images/                  # Architecture and design images
+│   └── videos/                  # Video tutorials
+│       └── 01-build docker images and pushed to docker registry.mp4
 ├── k8s/
-│   ├── namespaces/              # Namespace definitions
-│   ├── deployments/             # Service deployments
-│   ├── services/                # Service definitions
-│   ├── ingress/                 # Ingress configurations
-│   ├── network-policies/        # Network security rules
-│   ├── secrets/                 # Secret templates
 │   ├── configmaps/              # Configuration maps
+│   │   └── configmaps.yaml
+│   ├── deployments/             # Service deployments
+│   │   ├── cdn-edge-cache-deployment.yaml
+│   │   ├── ingest-gateway-deployment.yaml
+│   │   └── stream-processor-deployment.yaml
 │   ├── hpa/                     # Horizontal Pod Autoscalers
+│   │   ├── cdn-edge-cache-hpa.yaml
+│   │   ├── ingest-gateway-hpa.yaml
+│   │   └── stream-processor-hpa.yaml
+│   ├── ingress/                 # Ingress configurations
+│   │   ├── cert-manager-issuer.yaml
+│   │   └── ingress.yaml
+│   ├── monitoring/              # Monitoring configurations
+│   │   ├── prometheus-rules.yaml
+│   │   ├── README.md
+│   │   └── servicemonitors.yaml
+│   ├── namespaces/              # Namespace definitions
+│   │   └── namespaces.yaml
+│   ├── network-policies/        # Network security rules
+│   │   ├── cdn-network-policy.yaml
+│   │   ├── database-network-policy.yaml
+│   │   ├── ingest-network-policy.yaml
+│   │   ├── processor-network-policy.yaml
+│   │   └── storage-network-policy.yaml
 │   ├── pdb/                     # Pod Disruption Budgets
-│   ├── storage/                 # Persistent volumes and claims
-│   └── monitoring/              # Prometheus, Grafana, AlertManager
-├── scripts/
-│   ├── setup-all.sh             # Complete setup automation
-│   ├── build-images.sh          # Build and push Docker images
-│   ├── deploy-services.sh       # Deploy all services
-│   ├── setup-monitoring.sh      # Setup monitoring stack
-│   ├── simulate-failures.sh     # Failure simulation scripts
-│   └── cleanup.sh               # Cleanup resources
+│   │   ├── cdn-edge-cache-pdb.yaml
+│   │   ├── ingest-gateway-pdb.yaml
+│   │   └── stream-processor-pdb.yaml
+│   ├── secrets/                 # Secret templates
+│   │   ├── app-secrets.yaml.example
+│   │   ├── database-secret.yaml.example
+│   │   ├── README.md
+│   │   └── s3-secret.yaml.example
+│   ├── services/                # Service definitions
+│   │   ├── cdn-edge-cache-service.yaml
+│   │   ├── ingest-gateway-service.yaml
+│   │   ├── minio-service.yaml
+│   │   ├── postgres-service.yaml
+│   │   └── stream-processor-service.yaml
+│   └── storage/                 # Persistent volumes and claims
+│       ├── minio-init-job.yaml
+│       ├── minio-statefulset.yaml
+│       └── postgres-statefulset.yaml
 ├── monitoring/
-│   ├── dashboards/              # Grafana dashboard JSON
 │   ├── alerts/                  # Prometheus alert rules
+│   │   ├── custom-alerts.yaml
+│   │   ├── infrastructure-alerts.yaml
+│   │   └── service-alerts.yaml
+│   ├── dashboards/              # Grafana dashboard JSON
+│   │   ├── cdn-edge-cache.json
+│   │   ├── ingest-gateway.json
+│   │   ├── kubernetes-cluster.json
+│   │   ├── README.md
+│   │   ├── stream-processor.json
+│   │   └── system-overview.json
 │   └── values/                  # Helm values for monitoring
-└── tests/
-    ├── integration/             # Integration tests
-    └── load/                    # Load testing scripts
+│       └── prometheus-values.yaml
+├── services/
+│   ├── cdn-edge-cache/          # Python service
+│   │   ├── .dockerignore
+│   │   ├── app.py
+│   │   ├── Dockerfile
+│   │   └── requirements.txt
+│   ├── ingest-gateway/          # Node.js service
+│   │   ├── .dockerignore
+│   │   ├── Dockerfile
+│   │   ├── node_modules/
+│   │   ├── package-lock.json
+│   │   ├── package.json
+│   │   └── src/
+│   └── stream-processor/        # Go service
+│       ├── .dockerignore
+│       ├── Dockerfile
+│       ├── go.mod
+│       ├── go.sum
+│       └── main.go
+├── tests/
+│   ├── e2e/                    # End-to-end testing scripts
+│   │   └── streaming-workflow.sh
+│   ├── integration/             # Integration tests
+│   │   ├── test_cdn.sh
+│   │   ├── test_ingest.sh
+│   │   └── test_processor.sh
+│   └── load/                    # Load testing scripts
+│       ├── load-test-config.yaml
+│       └── run-load-test.sh
 ```
 
 ## 🔧 Detailed Setup Instructions
